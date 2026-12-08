@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Block Blast - Danie's Arcade</title>
+  <!-- Google Font: Pixelify Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/blockblast.css" />
+  <meta name="theme-color" content="#140e2b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Danie's Arcade" />
+</head>
+<body data-player-select>
+  <!-- Shared Navigation Bar -->
+  <header id="shared-top-bar"></header>
+
+  <main class="arcade-container bb-container">
+    <!-- HUD Panel: Score, Best, Combo, Level & Progress Bar -->
+    <section class="bb-hud" aria-label="Game Status">
+      <div class="bb-stats-strip">
+        <div class="bb-stat-pill">
+          <span class="bb-stat-label">Score</span>
+          <span id="bb-score" class="bb-stat-val">0</span>
+        </div>
+        <div class="bb-stat-pill">
+          <span class="bb-stat-label">Best</span>
+          <span id="bb-best" class="bb-stat-val">0</span>
+        </div>
+        <div class="bb-stat-pill">
+          <span class="bb-stat-label">Combo</span>
+          <span id="bb-combo" class="bb-stat-val">x1</span>
+        </div>
+        <div class="bb-stat-pill">
+          <span class="bb-stat-label">Record Lv</span>
+          <span id="bb-high-lv" class="bb-stat-val">1</span>
+        </div>
+      </div>
+
+      <div class="bb-level-row">
+        <div class="bb-level-meta">
+          <span id="bb-level-label" class="bb-level-title">Level 1</span>
+          <span id="bb-target-label" class="bb-level-target">0 / 300</span>
+        </div>
+        <div class="bb-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bb-progress-track">
+          <div id="bb-progress-fill" class="bb-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="bb-controls-row">
+        <button type="button" id="bb-undo-btn" class="pixel-btn pixel-btn--sm pixel-btn--lilac" disabled>
+          ↩ Undo
+        </button>
+        <button type="button" id="bb-restart-btn" class="pixel-btn pixel-btn--sm">
+          ↻ New Run
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 8x8 Board Wrapper -->
+    <section class="bb-board-stage" aria-label="8 by 8 Block Blast Grid">
+      <!-- Level-Up / Endless Mode Toast Banner -->
+      <div id="bb-banner" class="bb-banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- Pixel Particle Canvas overlaid on the board -->
+      <div class="bb-board-frame">
+        <div id="bb-grid" class="bb-grid" role="grid" aria-label="Block Blast 8x8 Board"></div>
+        <canvas id="bb-fx-canvas" class="bb-fx-canvas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <!-- 3-Piece Tray -->
+    <section class="bb-tray-section" aria-label="Available Pieces">
+      <div id="bb-tray" class="bb-tray"></div>
+    </section>
+  </main>
+
+  <!-- Floating Drag Proxy (follows finger/cursor smoothly) -->
+  <div id="bb-drag-proxy" class="bb-drag-proxy hidden" aria-hidden="true"></div>
+
+  <!-- Game Over Modal -->
+  <div id="bb-gameover-modal" class="bb-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bb-go-title">
+    <div class="bb-modal-card">
+      <span class="hero-badge">No Moves Left</span>
+      <h2 id="bb-go-title" class="bb-modal-title">Game Over!</h2>
+      <div class="stats-box">
+        <div class="stat-row">
+          <span class="stat-label">Final Score:</span>
+          <span id="bb-go-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best Score:</span>
+          <span id="bb-go-best" class="stat-value">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Level Reached:</span>
+          <span id="bb-go-level" class="stat-value">Level 1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Highest Level Ever:</span>
+          <span id="bb-go-highlv" class="stat-value">Level 1</span>
+        </div>
+      </div>
+      <div class="bb-modal-actions">
+        <button type="button" id="bb-play-again-btn" class="pixel-btn pixel-btn--gold">Play Again</button>
+        <a href="index.html" class="pixel-btn">Back to Menu</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arcade Beat Celebration Modal (After Level 28 -> Endless Mode) -->
+  <div id="bb-victory-modal" class="bb-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bb-vic-title">
+    <div class="bb-modal-card">
+      <span class="hero-badge">★ All 28 Levels Cleared ★</span>
+      <h2 id="bb-vic-title" class="bb-modal-title">You Beat the Arcade!</h2>
+      <p class="bb-modal-text">
+        Incredible run, Danie! Every single level is conquered. Ready to push your high score even further in Endless Mode?
+      </p>
+      <div class="bb-modal-actions">
+        <button type="button" id="bb-continue-endless-btn" class="pixel-btn pixel-btn--gold">Continue in Endless Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/blockblast.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jigsaw Puzzle - Danie's Arcade</title>
+  <!-- Google Font: Pixelify Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/jigsaw.css" />
+  <meta name="theme-color" content="#140e2b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Danie's Arcade" />
+</head>
+<body data-player-select>
+  <!-- Shared Navigation Bar -->
+  <header id="shared-top-bar"></header>
+
+  <main class="arcade-container jg-container">
+    <!-- Controls & Stats Panel -->
+    <section class="jg-controls-panel" aria-label="Puzzle Controls">
+      <div class="jg-selectors">
+        <label class="jg-field">
+          <span class="jg-label">Picture</span>
+          <select id="jg-scene-select" class="jg-select">
+            <option value="nightsky">Starry Night Sky</option>
+            <option value="train">Train Window View</option>
+            <option value="village">Twilight Village</option>
+            <option value="cozyroom">Cozy Study Room</option>
+            <option value="custom" id="jg-custom-option" disabled>Uploaded Photo</option>
+          </select>
+        </label>
+
+        <label class="jg-field">
+          <span class="jg-label">Difficulty</span>
+          <select id="jg-diff-select" class="jg-select">
+            <option value="easy">Easy (3×3)</option>
+            <option value="medium">Medium (4×6)</option>
+            <option value="hard">Hard (6×8)</option>
+          </select>
+        </label>
+
+        <div class="jg-field jg-upload-wrap">
+          <span class="jg-label">Custom</span>
+          <label for="jg-upload-input" class="pixel-btn pixel-btn--sm pixel-btn--lilac jg-upload-btn" tabindex="0">
+            ↑ Upload
+          </label>
+          <input type="file" id="jg-upload-input" accept="image/*" class="sr-only" />
+        </div>
+      </div>
+
+      <div class="jg-status-bar">
+        <div class="jg-stat-chip">
+          <span class="jg-chip-lbl">Time</span>
+          <span id="jg-timer" class="jg-chip-val">00:00</span>
+        </div>
+        <div class="jg-stat-chip">
+          <span class="jg-chip-lbl">Moves</span>
+          <span id="jg-moves" class="jg-chip-val">0</span>
+        </div>
+        <div class="jg-stat-chip">
+          <span class="jg-chip-lbl">Best</span>
+          <span id="jg-best-time" class="jg-chip-val">--:--</span>
+        </div>
+        <div class="jg-action-btns">
+          <button type="button" id="jg-peek-btn" class="pixel-btn pixel-btn--sm pixel-btn--gold" aria-pressed="false">
+            👁 Peek
+          </button>
+          <button type="button" id="jg-shuffle-btn" class="pixel-btn pixel-btn--sm">
+            ↻ Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Jigsaw Workspace (Board + Scattered Pieces Tray) -->
+    <section class="jg-workspace-card" aria-label="Jigsaw Puzzle Table">
+      <div id="jg-workspace" class="jg-workspace">
+        <!-- Target assembly frame -->
+        <div id="jg-board-box" class="jg-board-box">
+          <canvas id="jg-peek-canvas" class="jg-peek-canvas hidden" aria-hidden="true"></canvas>
+          <div id="jg-snap-grid" class="jg-snap-grid" aria-hidden="true"></div>
+        </div>
+        <!-- Scattered pieces layer -->
+        <div id="jg-pieces-layer" class="jg-pieces-layer"></div>
+      </div>
+      <p class="jg-hint-text">Drag pieces onto the glowing frame above. Hold or tap Peek to preview the picture.</p>
+    </section>
+  </main>
+
+  <!-- Puzzle Completed Modal -->
+  <div id="jg-win-modal" class="jg-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jg-win-title">
+    <div class="jg-modal-card">
+      <span id="jg-new-record-badge" class="hero-badge hidden">★ New Best Time! ★</span>
+      <h2 id="jg-win-title" class="jg-modal-title">Puzzle Complete!</h2>
+      <div class="stats-box">
+        <div class="stat-row">
+          <span class="stat-label">Picture &amp; Mode:</span>
+          <span id="jg-win-mode" class="stat-value">Starry Night Sky (3×3)</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Your Time:</span>
+          <span id="jg-win-time" class="stat-value">00:00</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best Time:</span>
+          <span id="jg-win-best" class="stat-value">00:00</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Total Moves:</span>
+          <span id="jg-win-moves" class="stat-value">0</span>
+        </div>
+      </div>
+      <div class="jg-modal-actions">
+        <button type="button" id="jg-again-btn" class="pixel-btn pixel-btn--gold">Play Again</button>
+        <a href="index.html" class="pixel-btn">Back to Menu</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/jigsaw.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>

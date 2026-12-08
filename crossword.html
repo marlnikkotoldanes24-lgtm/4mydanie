@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finding Words - Danie's Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/crossword.css" />
+  <style>
+    /* Player Profile Switcher */
+    .ws-profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ws-profile-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4a3a6b;
+    }
+    /* Clean Pixel Level Cards */
+    .cw-levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .cw-level-card {
+      font-family: 'Pixelify Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 102px;
+      padding: 10px 8px;
+      background: #fffdf7;
+      border: 3px solid #24193c;
+      border-radius: 8px;
+      box-shadow: 3px 3px 0 #24193c;
+      color: #24193c;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      overflow: hidden;
+    }
+    .cw-level-card:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      background: #fff3d1;
+    }
+    .cw-level-card.is-done {
+      background: #efe7ff;
+      border-color: #5b3fa6;
+    }
+    .cw-level-card.is-special:not(:disabled) {
+      background: #ffe8ee;
+      border-color: #b53856;
+    }
+    .cw-level-card:disabled {
+      background: #e5dec9;
+      border-color: #7d735c;
+      box-shadow: 2px 2px 0 #7d735c;
+      color: #6e6552;
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+    .cw-lvl-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #24193c;
+      color: #ffd166;
+    }
+    .cw-level-card:disabled .cw-lvl-num {
+      background: #7d735c;
+      color: #fdf6e3;
+    }
+    .cw-lvl-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 6px 0;
+      word-break: break-word;
+    }
+    .cw-lvl-stars {
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      color: #e09f1f;
+    }
+
+    /* Word Search Board */
+    .ws-grid {
+      display: grid;
+      gap: 2px;
+      user-select: none;
+      touch-action: none;
+      margin: 0 auto;
+      background: #1b1330;
+      padding: 6px;
+      border: 3px solid #3c2a63;
+      border-radius: 6px;
+    }
+    .ws-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fdf6e3;
+      color: #24193c;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .ws-cell.is-selecting {
+      background: #ffd166;
+      color: #1b1330;
+    }
+    .ws-cell.is-found {
+      background: #9b7ede;
+      color: #ffffff;
+    }
+    .ws-cell.is-hint {
+      background: #ff758f;
+      color: #ffffff;
+    }
+    .ws-word-bank {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px 14px;
+      background: #fdf6e3;
+      color: #24193c;
+      padding: 14px 16px;
+      border: 3px solid #3c2a63;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    .ws-word-item {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .ws-word-item.is-found {
+      text-decoration: line-through;
+      opacity: 0.45;
+      color: #6b5b95;
+    }
+  </style>
+  <meta name="theme-color" content="#140e2b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Danie's Arcade" />
+</head>
+<body data-player-select>
+  <header id="shared-top-bar"></header>
+
+  <main class="arcade-container cw-container">
+    <!-- SCREEN 1: 50-LEVEL SELECT SCREEN -->
+    <section id="cw-select-screen" class="cw-select-panel" aria-labelledby="cw-select-heading">
+      <div class="cw-select-header">
+        <div>
+          <h2 id="cw-select-heading" class="cw-section-title">Finding Words (1–50)</h2>
+          <p class="cw-subtitle">Solve each level to unlock the next. Special surprises await at 41–50!</p>
+        </div>
+
+        <div class="ws-profile-bar">
+          <span class="ws-profile-label">Playing as <strong id="cw-active-player-name">Danie</strong></span>
+          <div id="cw-total-stars-pill" class="cw-stars-badge">0 / 150 ★</div>
+        </div>
+      </div>
+
+      <div id="cw-levels-grid" class="cw-levels-grid" role="list"></div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE WORD SEARCH SCREEN -->
+    <section id="cw-play-screen" class="cw-play-panel hidden" aria-label="Word Search Board">
+      <div class="cw-top-controls">
+        <button type="button" id="cw-back-levels-btn" class="pixel-btn pixel-btn--sm">← Levels</button>
+        <div class="cw-level-meta">
+          <span id="cw-level-badge" class="hero-badge">Level 1</span>
+          <h2 id="cw-level-title" class="cw-puzzle-title">Code &amp; Campus</h2>
+        </div>
+        <div class="cw-timer-pill">⏱ <span id="cw-timer">00:00</span></div>
+      </div>
+
+      <div id="cw-active-clue-bar" class="cw-active-clue-bar">
+        Drag across letters to find the hidden words below!
+      </div>
+
+      <div class="cw-board-wrap">
+        <div class="cw-zoom-bar">
+          <span id="ws-found-counter" class="cw-theme-label">Found: 0 / 15</span>
+          <div class="cw-zoom-btns">
+            <button type="button" id="cw-zoom-out-btn" class="pixel-btn pixel-btn--sm" aria-label="Zoom out grid">－</button>
+            <button type="button" id="cw-zoom-in-btn" class="pixel-btn pixel-btn--sm" aria-label="Zoom in grid">＋</button>
+            <button type="button" id="cw-fit-grid-btn" class="pixel-btn pixel-btn--sm pixel-btn--gold" aria-label="Fit the entire grid on screen" aria-pressed="false">Fit all</button>
+          </div>
+        </div>
+
+        <div id="cw-grid-scroll" class="cw-grid-scroll">
+          <div id="cw-grid" class="ws-grid" role="grid" aria-label="10 by 10 Word Search Grid"></div>
+        </div>
+      </div>
+
+      <div class="cw-toolbar">
+        <button type="button" id="ws-hint-btn" class="pixel-btn pixel-btn--sm pixel-btn--gold">Hint (Flash First Letter)</button>
+        <button type="button" id="ws-shuffle-btn" class="pixel-btn pixel-btn--sm pixel-btn--lilac">Shuffle Letters</button>
+      </div>
+
+      <div class="cw-clue-box" style="margin-top: 12px;">
+        <h3 class="cw-clue-heading">Find These Words (Click a word for its clue)</h3>
+        <div id="ws-word-bank" class="ws-word-bank"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Standard Level Complete Modal (Levels 1-49) -->
+  <div id="cw-win-modal" class="cw-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cw-win-title">
+    <div class="cw-modal-card">
+      <span class="hero-badge">All Words Found!</span>
+      <h2 id="cw-win-title" class="cw-modal-title">Level Complete!</h2>
+      <div id="cw-win-stars" class="cw-big-stars" aria-label="Stars earned">★★★</div>
+      <div class="stats-box">
+        <div class="stat-row">
+          <span class="stat-label">Time:</span>
+          <span id="cw-win-time" class="stat-value">00:00</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best Time:</span>
+          <span id="cw-win-best" class="stat-value">00:00</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Hints Used:</span>
+          <span id="cw-win-hints" class="stat-value">0</span>
+        </div>
+      </div>
+      <div class="cw-modal-actions">
+        <button type="button" id="cw-next-level-btn" class="pixel-btn pixel-btn--gold">Next Level →</button>
+        <button type="button" id="cw-modal-levels-btn" class="pixel-btn">Level Select</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL 50 FULL-SCREEN PIXEL NIGHT-SKY REVEAL -->
+  <div id="cw-finale-overlay" class="cw-finale-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cw-finale-heading">
+    <canvas id="cw-finale-canvas" class="cw-finale-canvas" aria-hidden="true"></canvas>
+    <div class="cw-finale-card">
+      <span class="hero-badge">★ Level 50 Complete ★</span>
+      <h2 id="cw-finale-heading" class="cw-finale-title">For My Danie</h2>
+      <p class="cw-finale-letter">
+        You made it, my love! I know I cannot promise that every day will be perfect. But I can promise that I will keep learning how to love you, keep choosing you, and keep finding my way back to you. I don't just want to be part of your favorite memories. I want to create a lifetime of new ones with you. So, my Danie, will you let me love you today, tomorrow, and for all the days that follow? Will you let me love you forever? - Yours, Nikko
+      </p>
+      <button type="button" id="cw-finale-close-btn" class="pixel-btn pixel-btn--gold">
+        ♥ Keep Forever &amp; Return to Levels
+      </button>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/crossword.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>

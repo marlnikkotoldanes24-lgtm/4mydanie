@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danie's Arcade</title>
+  <!-- Google Font: Pixelify Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <meta name="theme-color" content="#140e2b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Danie's Arcade" />
+</head>
+<body>
+  <!-- Shared Navigation Bar -->
+  <header id="shared-top-bar"></header>
+
+  <main class="arcade-container">
+    <!-- Welcome Hero Banner -->
+    <section class="hero-banner" aria-labelledby="arcade-heading">
+      <span class="hero-badge">Player 1 Ready</span>
+      <h2 id="arcade-heading" class="hero-title">Danie's Arcade</h2>
+      <p class="hero-subtitle">
+        A cozy pocket arcade built just for you. Pick a game below—your scores, times, and level progress save automatically.
+      </p>
+    </section>
+
+    <!-- Three Game Selection Cards -->
+    <section class="games-grid" aria-label="Arcade Games">
+      <!-- Card 1: Block Blast -->
+      <article class="game-card">
+        <div>
+          <div class="game-card-header">
+            <div class="pixel-icon-box" aria-hidden="true">
+              <canvas id="icon-blockblast" class="pixel-icon-canvas"></canvas>
+            </div>
+            <div>
+              <h3 class="game-card-title">Block Blast</h3>
+              <span class="game-card-tag">28 Levels + Endless</span>
+            </div>
+          </div>
+          <p class="game-card-desc">
+            Drag polyomino blocks onto the 8×8 grid, clear rows and columns, and chain combos to beat all 28 levels.
+          </p>
+        </div>
+
+        <div>
+          <div class="stats-box">
+            <div class="stat-row">
+              <span class="stat-label">Best Score:</span>
+              <span id="stat-bb-score" class="stat-value">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Highest Level:</span>
+              <span id="stat-bb-level" class="stat-value">Level 1</span>
+            </div>
+          </div>
+          <a href="blockblast.html" class="pixel-btn pixel-btn--gold" data-nav-sfx>Play Block Blast</a>
+        </div>
+      </article>
+
+      <!-- Card 2: Jigsaw Puzzle -->
+      <article class="game-card">
+        <div>
+          <div class="game-card-header">
+            <div class="pixel-icon-box" aria-hidden="true">
+              <canvas id="icon-jigsaw" class="pixel-icon-canvas"></canvas>
+            </div>
+            <div>
+              <h3 class="game-card-title">Jigsaw Puzzle</h3>
+              <span class="game-card-tag">4 Pixel Scenes + Upload</span>
+            </div>
+          </div>
+          <p class="game-card-desc">
+            Piece together cozy pixel-art scenes with real interlocking tabs—or upload your own favorite photo.
+          </p>
+        </div>
+
+        <div>
+          <div class="stats-box">
+            <div class="stat-row">
+              <span class="stat-label">Puzzles Solved:</span>
+              <span id="stat-jg-solved" class="stat-value">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Fastest Time:</span>
+              <span id="stat-jg-best" class="stat-value">--:--</span>
+            </div>
+          </div>
+          <a href="jigsaw.html" class="pixel-btn pixel-btn--gold" data-nav-sfx>Play Jigsaw</a>
+        </div>
+      </article>
+
+      <!-- Card 3: Crossword -->
+      <article class="game-card">
+        <div>
+          <div class="game-card-header">
+            <div class="pixel-icon-box" aria-hidden="true">
+              <canvas id="icon-crossword" class="pixel-icon-canvas"></canvas>
+            </div>
+            <div>
+              <h3 class="game-card-title">Crossword</h3>
+              <span class="game-card-tag">50 Handcrafted Levels</span>
+            </div>
+          </div>
+          <p class="game-card-desc">
+            Solve 50 themed 10×10 crosswords—from tech &amp; trivia to special personal levels waiting at the end.
+          </p>
+        </div>
+
+        <div>
+          <div class="stats-box">
+            <div class="stat-row">
+              <span class="stat-label">Levels Cleared:</span>
+              <span id="stat-cw-progress" class="stat-value">0 / 50</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Total Stars:</span>
+              <span id="stat-cw-stars" class="stat-value">0 / 150 ★</span>
+            </div>
+          </div>
+          <a href="crossword.html" class="pixel-btn pixel-btn--gold" data-nav-sfx>Play Crossword</a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="arcade-footer">
+      Made with ♥ for Danie
+    </footer>
+  </main>
+
+  <script src="js/shared.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Setup top bar and draw card pixel icons
+      Arcade.initTopBar({ title: "Danie's Arcade", showHome: false });
+      Arcade.drawMenuIcons();
+
+      function renderPlayerStats() {
+        const bbBestScore = Arcade.loadData("bb_best_score", 0);
+        const bbHighestLevel = Arcade.loadData("bb_highest_level", 1);
+        document.getElementById("stat-bb-score").textContent = Number(bbBestScore).toLocaleString();
+        document.getElementById("stat-bb-level").textContent =
+          bbHighestLevel > 28 ? `Endless (Lv ${bbHighestLevel})` : `Level ${bbHighestLevel}`;
+
+        const jgStats = Arcade.loadData("jigsaw_records", { solvedCount: 0, bestTimes: {} });
+        document.getElementById("stat-jg-solved").textContent = jgStats.solvedCount || 0;
+        const times = Object.values(jgStats.bestTimes || {}).filter((t) => typeof t === "number" && t > 0);
+        document.getElementById("stat-jg-best").textContent =
+          times.length > 0 ? Arcade.formatTime(Math.min(...times)) : "--:--";
+
+        const cwProgress = Arcade.loadData("cw_progress", {});
+        let clearedCount = 0;
+        let totalStars = 0;
+        Object.values(cwProgress.completed || cwProgress).forEach((entry) => {
+          if (entry && (entry.completed || typeof entry.stars === "number")) {
+            clearedCount++;
+            totalStars += entry.stars || 0;
+          }
+        });
+        document.getElementById("stat-cw-progress").textContent = `${clearedCount} / 50`;
+        document.getElementById("stat-cw-stars").textContent = `${totalStars} / 150 ★`;
+      }
+
+      renderPlayerStats();
+      window.addEventListener("arcade:playerchange", renderPlayerStats);
+
+      // Attach click SFX to card links
+      document.querySelectorAll("[data-nav-sfx]").forEach((btn) => {
+        btn.addEventListener("click", () => Arcade.Sound.click());
+      });
+    });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>
