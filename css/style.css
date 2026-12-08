@@ -1,0 +1,645 @@
+/* ==========================================================================
+   DANIE'S ARCADE - Shared Stylesheet
+   Cozy pixel-art theme: deep purple night sky, lilac cards, cream surfaces,
+   gold & crimson accents, 3px dark ink borders, and hard drop shadows.
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --lilac-dark: #594fa3;
+  --lilac-light: #9588d2;
+  --cream: #f6efdc;
+  --cream-dark: #e6dcc3;
+  --gold: #f2b934;
+  --gold-dark: #c99218;
+  --crimson: #b0393f;
+  --crimson-dark: #85252a;
+  --ink: #1f1740;
+  --ink-soft: #3d316b;
+  --sky-top: #140e2b;
+  --sky-mid: #251b4d;
+  --sky-bot: #3c2c73;
+
+  /* Borders & Hard Shadows (no blur!) */
+  --border-width: 3px;
+  --border-style: var(--border-width) solid var(--ink);
+  --shadow-sm: 3px 3px 0px var(--ink);
+  --shadow-md: 5px 5px 0px var(--ink);
+  --shadow-lg: 7px 7px 0px var(--ink);
+
+  /* Typography */
+  --font-display: "Pixelify Sans", monospace, sans-serif;
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Reset & Safe Mobile Box Sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden; /* Never scroll sideways */
+  min-height: 100vh;
+  background-color: var(--sky-top);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  background-image:
+    linear-gradient(rgba(29, 17, 66, 0.3), rgba(25, 12, 45, 0.58)),
+    url("../assets/arcade-city-background.png");
+  background-size: cover;
+  background-position: center 50%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: city-backdrop-drift 55s ease-in-out infinite alternate;
+}
+
+@keyframes city-backdrop-drift {
+  from { background-position: center 48%; }
+  to { background-position: center 52%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   PIXEL NIGHT SKY & CONFETTI CANVASES
+   ========================================================================== */
+#sky-canvas,
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+#sky-canvas {
+  z-index: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#confetti-canvas {
+  z-index: 999;
+  image-rendering: pixelated;
+}
+
+.arcade-music-widget {
+  position: fixed;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 700;
+  width: min(300px, calc(100vw - 24px));
+  font-size: 0.9rem;
+}
+
+.arcade-music-widget audio {
+  display: none;
+}
+
+.arcade-music-widget .arcade-music-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.arcade-music-panel {
+  position: absolute;
+  right: 0;
+  bottom: 52px;
+  width: min(300px, calc(100vw - 24px));
+  max-height: min(65vh, calc(100vh - 84px));
+  max-height: min(65dvh, calc(100dvh - 84px));
+  overflow-y: auto;
+  margin-top: 0;
+  padding: 14px;
+  border: var(--border-style);
+  background: var(--cream);
+  box-shadow: var(--shadow-md);
+}
+
+.arcade-music-panel[hidden] {
+  display: none;
+}
+
+.arcade-music-select-label,
+.arcade-music-volume-label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.arcade-music-select-label select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 2px solid var(--ink);
+  background: #fffdf7;
+  color: var(--ink);
+  font: inherit;
+}
+
+.arcade-music-volume-label input {
+  width: 100%;
+  accent-color: var(--lilac-dark);
+}
+
+.arcade-music-status {
+  min-height: 2.5em;
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.arcade-music-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.arcade-music-actions .pixel-btn {
+  flex: 1;
+}
+
+.arcade-music-actions .pixel-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+   SHARED TOP NAVIGATION BAR
+   ========================================================================== */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: var(--lilac-dark);
+  border-bottom: var(--border-style);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.top-bar-title {
+  min-width: 0;
+  flex: 1 1 100px;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 4vw, 1.55rem);
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: 2px 2px 0 var(--ink);
+  text-align: center;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   CHUNKY PIXEL BUTTONS
+   ========================================================================== */
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  background-color: var(--cream);
+  border: var(--border-style);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.1s ease;
+}
+
+.pixel-btn:hover {
+  background-color: #fffaf0;
+}
+
+/* Physical press-down effect */
+.pixel-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+.pixel-btn--gold {
+  background-color: var(--gold);
+}
+.pixel-btn--gold:hover {
+  background-color: #f8c64e;
+}
+
+.pixel-btn--crimson {
+  background-color: var(--crimson);
+  color: var(--cream);
+}
+.pixel-btn--crimson:hover {
+  background-color: #c4434a;
+}
+
+.pixel-btn--lilac {
+  background-color: var(--lilac-light);
+  color: var(--ink);
+}
+.pixel-btn--lilac:hover {
+  background-color: #a69be0;
+}
+
+.pixel-btn--sm {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+}
+
+/* Visible Accessibility Focus Outlines */
+.pixel-btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px dashed var(--gold);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   MAIN PAGE CONTAINER & HERO BANNER
+   ========================================================================== */
+.arcade-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 14px 44px;
+}
+
+.hero-banner {
+  background-color: var(--cream);
+  border: var(--border-style);
+  box-shadow: var(--shadow-md);
+  padding: 20px 16px;
+  margin-bottom: 24px;
+  text-align: center;
+  position: relative;
+}
+
+.hero-badge {
+  display: inline-block;
+  background-color: var(--crimson);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 6vw, 2.75rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.hero-subtitle {
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   GAME SELECTION GRID & CARDS
+   ========================================================================== */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--cream);
+  border: var(--border-style);
+  box-shadow: var(--shadow-md);
+  padding: 18px 16px;
+  transition: transform 0.12s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-2px);
+}
+
+.game-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.pixel-icon-box {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  background-color: var(--ink);
+  border: var(--border-style);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pixel-icon-canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.game-card-title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.game-card-tag {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--lilac-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.game-card-desc {
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+}
+
+/* Saved Player Stats Box inside Card */
+.stats-box {
+  background-color: var(--cream-dark);
+  border: 2px solid var(--ink);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.stat-label {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.game-card .pixel-btn {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 1.1rem;
+}
+
+/* ==========================================================================
+   FOOTER NOTE
+   ========================================================================== */
+.arcade-footer {
+  margin-top: 32px;
+  text-align: center;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ==========================================================================
+   SMALL PHONE ADJUSTMENTS (360px safe)
+   ========================================================================== */
+@media (max-width: 400px) {
+  .top-bar {
+    padding: 8px 10px;
+  }
+  .pixel-btn {
+    padding: 7px 10px;
+    font-size: 0.9rem;
+  }
+  .arcade-container {
+    padding: 14px 10px 32px;
+  }
+  .game-card {
+    padding: 14px 12px;
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION SUPPORT
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   GLOBAL 2-PLAYER PROFILE SWITCHER (DANIE & NIKKO)
+   ========================================================================== */
+.arcade-player-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.arcade-player-btn {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 5px 12px;
+  border: 2px solid #24193c;
+  border-radius: 6px;
+  background: #fdf6e3;
+  color: #24193c;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #24193c;
+  transition: transform 0.1s, background 0.15s, color 0.15s;
+}
+
+.arcade-player-btn:hover {
+  transform: translate(-1px, -1px);
+}
+
+.arcade-player-btn[data-player="danie"].is-active {
+  background: #ff758f;
+  color: #ffffff;
+}
+
+.arcade-player-btn[data-player="nikko"].is-active {
+  background: #9b7ede;
+  color: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .top-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .top-bar-title {
+    font-size: clamp(1rem, 5vw, 1.25rem);
+  }
+
+  .arcade-player-switcher {
+    flex: 1 0 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 350px) {
+  .arcade-music-panel {
+    width: min(300px, calc(100vw - 48px));
+  }
+}
+
+.arcade-player-home-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(20, 14, 43, 0.9);
+}
+
+.arcade-player-home-card {
+  width: 100%;
+  max-width: 620px;
+  padding: 28px 20px;
+  border: var(--border-style);
+  background: var(--cream);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.arcade-player-home-card h2 {
+  margin: 12px 0 8px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 3rem);
+}
+
+.arcade-player-home-card > p {
+  margin-bottom: 24px;
+  color: var(--ink-soft);
+}
+
+.arcade-player-home-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.arcade-home-player-btn {
+  display: flex;
+  min-height: 170px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 10px;
+  border: var(--border-style);
+  background: #fffdf7;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.15s;
+}
+
+.arcade-home-player-btn:hover,
+.arcade-home-player-btn:focus-visible {
+  transform: translateY(-2px);
+  background: #fff3d1;
+}
+
+.arcade-home-player-btn[data-player="danie"] {
+  background: #ffe8ee;
+}
+
+.arcade-home-player-btn[data-player="nikko"] {
+  background: #efe7ff;
+}
+
+.arcade-home-player-btn > span {
+  font-size: 2rem;
+}
+
+.arcade-home-player-btn > strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.arcade-home-player-btn > small {
+  font-size: 0.82rem;
+}

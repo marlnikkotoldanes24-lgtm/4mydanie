@@ -1,0 +1,363 @@
+/* ==========================================================================
+   DANIE'S ARCADE - Block Blast Stylesheet (css/blockblast.css)
+   Mobile-first 360px safe layout, 8x8 pixel grid, ghost preview highlights,
+   3-piece touch tray, and level-up banners.
+   ========================================================================== */
+
+.bb-container {
+  max-width: 520px;
+  padding-top: 12px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   HUD PANEL
+   ========================================================================== */
+.bb-hud {
+  background-color: var(--cream);
+  border: var(--border-style);
+  box-shadow: var(--shadow-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.bb-stat-pill {
+  background-color: var(--cream-dark);
+  border: 2px solid var(--ink);
+  padding: 4px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.bb-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.bb-stat-val {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+/* Level Progress Bar */
+.bb-level-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bb-level-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.bb-level-title {
+  color: var(--lilac-dark);
+}
+
+.bb-level-target {
+  color: var(--ink);
+}
+
+.bb-progress-track {
+  width: 100%;
+  height: 14px;
+  background-color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 2px;
+}
+
+.bb-progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--gold);
+  transition: width 0.2s ease;
+}
+
+.bb-controls-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bb-controls-row .pixel-btn {
+  flex: 1;
+}
+
+.pixel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   8x8 BOARD STAGE & CELLS
+   ========================================================================== */
+.bb-board-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bb-banner {
+  position: absolute;
+  top: -10px;
+  z-index: 30;
+  background-color: var(--gold);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 5px 14px;
+  border: var(--border-style);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  animation: popIn 0.2s ease;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.75); }
+  70% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.bb-board-frame {
+  position: relative;
+  width: min(92vw, 376px);
+  aspect-ratio: 1 / 1;
+  background-color: var(--ink);
+  border: var(--border-style);
+  box-shadow: var(--shadow-md);
+  padding: 5px;
+}
+
+.bb-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 3px;
+  touch-action: none;
+}
+
+.bb-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+  image-rendering: pixelated;
+}
+
+/* Empty Cell */
+.bb-cell {
+  background-color: #2c2254;
+  border: 2px solid #3c2f6e;
+  position: relative;
+  transition: background-color 0.08s ease;
+}
+
+/* Filled Pixel Block with top-left highlight & bottom-right bevel */
+.bb-cell.filled {
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.32),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.28);
+}
+
+/* Block Colors */
+.block-gold    { background-color: #f2b934; }
+.block-crimson { background-color: #b0393f; }
+.block-lilac   { background-color: #9588d2; }
+.block-purple  { background-color: #6b5ec2; }
+.block-cream   { background-color: #f6efdc; }
+.block-teal    { background-color: #4aa39c; }
+.block-coral   { background-color: #e06d53; }
+.block-stone   { background-color: #77728c; } /* Pre-placed level obstacle blocks */
+
+/* Ghost Preview when dragging a valid placement */
+.bb-cell.ghost {
+  opacity: 0.55;
+  border: 2px dashed var(--cream);
+}
+
+/* Highlight rows/columns that WILL clear if dropped here */
+.bb-cell.will-clear {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  filter: brightness(1.25);
+}
+
+/* ==========================================================================
+   3-PIECE TRAY & DRAG PROXY
+   ========================================================================== */
+.bb-tray-section {
+  background-color: var(--cream);
+  border: var(--border-style);
+  box-shadow: var(--shadow-md);
+  padding: 10px 8px;
+}
+
+.bb-tray {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  min-height: 98px;
+  align-items: center;
+}
+
+.bb-slot {
+  height: 96px;
+  background-color: var(--cream-dark);
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none; /* Prevents page scroll while dragging on phones */
+  user-select: none;
+  position: relative;
+}
+
+.bb-slot:active {
+  cursor: grabbing;
+}
+
+.bb-slot.empty-slot {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.bb-slot.dragging-source {
+  opacity: 0.25;
+}
+
+.bb-slot.unplaceable {
+  opacity: 0.45;
+  background-color: #d6cbb3;
+}
+
+.bb-mini-piece {
+  display: grid;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.bb-mini-cell {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--ink);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.3);
+}
+
+.bb-mini-cell.empty {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Floating Drag Proxy scaled to match board cells */
+.bb-drag-proxy {
+  position: fixed;
+  z-index: 500;
+  pointer-events: none;
+  display: grid;
+  gap: 3px;
+  transform: translate(-50%, -50%);
+}
+
+.bb-proxy-cell {
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.35),
+    3px 3px 0 rgba(31, 23, 64, 0.55);
+}
+
+.bb-proxy-cell.empty {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   MODALS (Game Over & Beat Arcade Celebration)
+   ========================================================================== */
+.bb-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  background-color: rgba(20, 14, 43, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bb-modal-card {
+  width: 100%;
+  max-width: 380px;
+  background-color: var(--cream);
+  border: var(--border-style);
+  box-shadow: var(--shadow-lg);
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.bb-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.bb-modal-text {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+}
+
+.bb-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 380px) {
+  .bb-mini-cell {
+    width: 12px;
+    height: 12px;
+  }
+  .bb-slot {
+    height: 86px;
+  }
+}
